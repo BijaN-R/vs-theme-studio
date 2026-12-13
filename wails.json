@@ -1,0 +1,9 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "VS Theme Studio",
+  "outputfilename": "vs-theme-studio",
+  "frontend:dir": "frontend",
+  "wailsjsdir": "generated",
+  "author": { "name": "Bijan Raji", "email": "bijan.raji@gmail.com" },
+  "info": { "productName": "VS Theme Studio", "productVersion": "0.1.0" }
+}

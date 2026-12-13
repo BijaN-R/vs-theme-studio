@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VS Theme Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button id="about" type="button" aria-label="About VS Theme Studio" title="About VS Theme Studio"><img src="./app-icon.png" alt="" width="32" height="32"></button>
+    <div class="brand"><div><h1>VS Theme Studio</h1><span id="source">Loading theme…</span></div><p>Visual Studio 2022 / 2026 .vsix &amp; .pkgdef Theme Editor</p></div>
+    <div class="toolbar">
+      <button id="open"><span class="ui-icon icon-open" aria-hidden="true"></span> Open .vsix / .pkgdef</button>
+      <button id="save-pkg">Save .pkgdef</button>
+      <button id="overwrite"><span class="ui-icon icon-download" aria-hidden="true"></span> <span id="overwrite-label">Save (Overwrite .vsix)</span></button>
+      <button class="success" id="new"><span class="ui-icon icon-save-as" aria-hidden="true"></span> Save as New .vsix</button>
+
+    </div>
+  </header>
+  <main>
+    <section class="workspace" aria-labelledby="preview-title">
+      <div class="preview-header"><div><h2 id="preview-title">Live Visual Studio IDE Preview <span>— Click a token to edit its color</span></h2></div><label class="inline"><input type="checkbox" id="debug"> Debug status bar</label></div>
+      <div id="preview" aria-label="Interactive theme preview"></div>
+    </section>
+    <aside class="inspector" aria-label="Theme inspector">
+      <section>
+        <div class="section-title"><h2>Theme info</h2><span id="count"></span></div>
+        
+        <input id="theme-name" aria-label="Theme display name" autocomplete="off">
+        <label id="variant-label" for="variant" hidden>Variant</label>
+        <select id="variant" hidden></select>
+      </section>
+      <section>
+        <div class="section-title"><h2>Selected token</h2><button id="reset">Reset Token</button></div>
+        <button id="browse" type="button" aria-haspopup="dialog"><span><span id="category"></span><strong id="key"></strong></span><span class="chevron" aria-hidden="true"></span></button>
+        <p id="slot-hint"></p>
+        <div class="color-row">
+          <label class="inline"><input id="bg-enabled" type="checkbox"> Background</label><span class="slot-label">BG</span>
+          <button class="swatch" id="bg-swatch" aria-label="Edit background color"></button>
+          <input id="bg-hex" aria-label="Background hex" placeholder="#RRGGBB" maxlength="9">
+        </div>
+        <div class="color-row">
+          <label class="inline"><input id="fg-enabled" type="checkbox"> Foreground</label><span class="slot-label">FG</span>
+          <button class="swatch" id="fg-swatch" aria-label="Edit foreground color"></button>
+          <input id="fg-hex" aria-label="Foreground hex" placeholder="#RRGGBB" maxlength="9">
+        </div>
+      </section>
+      <section class="actions">
+        <h2>Quick actions</h2>
+        <button id="sync"><span class="ui-icon icon-sync" aria-hidden="true"></span> Sync Solution Explorer BG to Editor</button>
+        <button id="repair" title="Repair dark UI colors and restore automatic chrome colors"><span class="ui-icon icon-fix-dark" aria-hidden="true"></span> Fix Dark UI &amp; Extension Manager</button>
+      </section>
+    </aside>
+  </main>
+
+  <div id="notice" role="status" hidden></div>
+
+  <dialog id="tokens">
+    <form method="dialog" class="dialog-heading"><h2>Browse theme tokens</h2><button aria-label="Close">×</button></form>
+    <input id="search" type="search" aria-label="Filter theme tokens" placeholder="Search category or token…" autocomplete="off">
+    <div id="matches"></div>
+  </dialog>
+
+  <dialog id="export">
+    <form id="export-form">
+      <h2>Save as new .vsix</h2>
+      <label for="export-name">Theme display name</label><input id="export-name" required>
+      <label for="publisher">Publisher</label><input id="publisher" value="VS Theme Studio" required>
+      <label for="fallback">Fallback theme</label><select id="fallback"><option value="dark">Dark</option><option value="light">Light</option></select>
+      <div class="dialog-actions"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Build &amp; Save .vsix</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <form method="dialog" class="dialog-heading"><h2 id="picker-title" tabindex="-1" autofocus>Color picker</h2><button aria-label="Close">×</button></form>
+    <div id="sv" aria-label="Saturation and value plane"><i></i></div>
+    <label class="slider" for="hue"><span>Hue</span><output id="hue-value" for="hue">0°</output><input type="range" id="hue" min="0" max="359"></label>
+    <label class="slider" for="alpha"><span>Alpha</span><output id="alpha-value" for="alpha">255</output><input type="range" id="alpha" min="0" max="255"></label>
+    <div class="picker-fields">
+      <label class="picker-hex">HEX <input id="picker-hex" maxlength="9" spellcheck="false"></label>
+      <div class="channel-row" id="rgb"></div>
+      <div class="channel-row" id="hsv"></div>
+    </div>
+  </dialog>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <form method="dialog">
+      <header class="about-header">
+        <img src="./app-icon.png" alt="" width="34" height="34">
+        <div class="about-brand">
+          <div><h2 id="about-title" tabindex="-1" autofocus>VS Theme Studio</h2><span class="version">v0.1.0</span></div>
+          <p>Visual Studio 2022 / 2026 Theme &amp; VSIX Editor</p>
+        </div>
+        <button class="icon-close" aria-label="Close">×</button>
+      </header>
+      <p class="about-description">A standalone desktop studio for inspecting, repairing, and customizing Visual Studio .vsix and .pkgdef color themes with real-time IDE preview, token-level HSV editing, and automated dark UI fixes.</p>
+      <dl class="about-details">
+        <div><dt>Author</dt><dd>Bijan Raji</dd></div>
+        <div><dt>Email</dt><dd class="about-email">bijan.raji@gmail.com</dd></div>
+        <div><dt>Stack</dt><dd class="about-stack">Go + Wails · Windows WebView2</dd></div>
+      </dl>
+      <footer><button class="primary">Close</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

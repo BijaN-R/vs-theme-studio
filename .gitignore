@@ -1,0 +1,6 @@
+/.cache/
+/build/bin/
+/build/windows/*_windows_*.syso
+/*.syso
+/generated/
+
