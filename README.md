@@ -19,3 +19,16 @@ wails build
 
 Open `build/bin/vs-theme-studio.exe` to run the production build. Use `wails dev` for development. The frontend is embedded and requires no npm installation.
 
+
+## GitHub releases
+
+Push a version tag to build and publish a Windows x64 release automatically.
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The Release workflow runs the Go tests, builds the executable using the Wails version from `go.mod`, and publishes a ZIP archive with SHA-256 checksums. The ZIP includes the executable and README. The release version is applied to the Windows executable metadata and About dialog during the build.
+
+Release tags use `vMAJOR.MINOR.PATCH`. Running the application requires the Microsoft Edge WebView2 Runtime.

@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Windows x64 release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Set release version
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -notmatch '^v(\d+)\.(\d+)\.(\d+)$') {
+            throw 'Release tags must use vMAJOR.MINOR.PATCH, for example v0.1.0.'
+          }
+          $version = $env:RELEASE_TAG.Substring(1)
+          $config = Get-Content wails.json -Raw | ConvertFrom-Json
+          $config.info.productVersion = $version
+          $config | ConvertTo-Json -Depth 10 | Set-Content wails.json -Encoding utf8NoBOM
+          $about = Get-Content frontend/index.html -Raw
+          $about = $about.Replace('<span class="version">v0.1.0</span>', '<span class="version">' + $env:RELEASE_TAG + '</span>')
+          Set-Content frontend/index.html -Value $about -Encoding utf8NoBOM
+
+      - name: Test
+        run: go test -count=1 ./...
+
+      - name: Install Wails CLI
+        run: |
+          $version = go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$version"
+
+      - name: Build Windows executable
+        run: wails build -platform windows/amd64
+
+      - name: Package release
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = 'vs-theme-studio-' + $env:RELEASE_TAG + '-windows-amd64'
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item build/bin/vs-theme-studio.exe dist/vs-theme-studio.exe
+          Copy-Item README.md dist/README.md
+          $archive = Join-Path $PWD ($name + '.zip')
+          Compress-Archive -Path dist/* -DestinationPath $archive
+          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          ($hash + '  ' + [IO.Path]::GetFileName($archive)) | Set-Content SHA256SUMS.txt -Encoding ascii
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $archive = 'vs-theme-studio-' + $env:RELEASE_TAG + '-windows-amd64.zip'
+          gh release create $env:RELEASE_TAG $archive SHA256SUMS.txt --verify-tag --title "VS Theme Studio $env:RELEASE_TAG" --generate-notes
